@@ -1,170 +1,92 @@
 <%@ page import="java.sql.*" %>
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ include file="auth.jsp" %>
 <%@ include file="jdbc.jsp" %>
 <%@ include file="escape.jspf" %>
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Information</title>
+<head>
+    <meta charset="UTF-8">
+    <title>PageHouse - My Account</title>
     <style>
         * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(160deg, #f1f8e9 0%, #e8f5e9 40%, #f9fbe7 100%);
-            color: #1b5e20;
-            min-height: 100vh;
-        }
-        header {
-            background: #2e7d32;
-            color: white;
-            text-align: center;
-            padding: 1.8rem 1rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-        }
-        header h1 {
-            margin: 0;
-            font-size: 1.9rem;
-            font-weight: 600;
-        }
-        .container {
-            max-width: 640px;
-            margin: 2.5rem auto;
-            padding: 0 1.2rem;
-        }
-        .info-box {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
-            overflow: hidden;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th {
-            background: #2e7d32;
-            color: white;
-            padding: 0.85rem 1rem;
-            text-align: left;
-            font-weight: 600;
-            width: 38%;
-        }
-        td {
-            padding: 0.85rem 1rem;
-            border-bottom: 1px solid #e8f5e9;
-            background: #fafafa;
-        }
-        tr:last-child td {
-            border-bottom: none;
-        }
-        .error {
-            background: white;
-            color: #c62828;
-            padding: 1.5rem;
-            border-radius: 12px;
-            text-align: center;
-            font-weight: 600;
-        }
-        .back-link {
-            display: inline-block;
-            margin-top: 1.5rem;
-            color: #2e7d32;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.05rem;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-    </style></head>
+        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(160deg, #f1f8e9 0%, #e8f5e9 40%, #f9fbe7 100%); color: #1b5e20; }
+        .container { max-width: 640px; margin: 2.5rem auto; padding: 0 1.2rem; }
+        .box { background: white; padding: 1.8rem; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+        input[type="text"], input[type="email"] { width: 100%; padding: 0.65rem; border: 2px solid #c8e6c9; border-radius: 8px; }
+        .btn { background: #2e7d32; color: white; padding: 0.7rem 1.4rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .success { color: #2e7d32; font-weight: 600; margin-bottom: 1rem; }
+        .back-link { display: inline-block; margin-top: 1rem; color: #2e7d32; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
 <body>
-<header>
-        <h1>Customer Information</h1>
-</header>
-
-<div class="container">
+    <%@ include file="header.jsp" %>
+    <div class="container">
+        <div class="box">
 <%
-String userName = (String) session.getAttribute("authenticatedUser");
+// userName is already declared in header.jsp
+String message = (String) session.getAttribute("accountMessage");
+if (message != null) {
+    out.println("<div class='success'>" + escapeHtml(message) + "</div>");
+    session.removeAttribute("accountMessage");
+}
 
-try (Connection con = getConnection())
-{
-    String sql =
-        "SELECT customerId, firstName, lastName, "
-      + "email, phonenum, address, city, "
-      + "state, postalCode, country "
-      + "FROM customer "
-      + "WHERE userid = ?";
+if ("POST".equalsIgnoreCase(request.getMethod())) {
+    // Handle update
+    try (Connection con = getConnection()) {
+        String sql = "UPDATE customer SET firstName=?, lastName=?, email=?, phonenum=?, address=?, city=?, state=?, postalCode=?, country=? WHERE userid=?";
+        try (PreparedStatement pstmt = con.prepareStatement(sql)) {
+            pstmt.setString(1, request.getParameter("firstName"));
+            pstmt.setString(2, request.getParameter("lastName"));
+            pstmt.setString(3, request.getParameter("email"));
+            pstmt.setString(4, request.getParameter("phonenum"));
+            pstmt.setString(5, request.getParameter("address"));
+            pstmt.setString(6, request.getParameter("city"));
+            pstmt.setString(7, request.getParameter("state"));
+            pstmt.setString(8, request.getParameter("postalCode"));
+            pstmt.setString(9, request.getParameter("country"));
+            pstmt.setString(10, userName);
+            pstmt.executeUpdate();
+            session.setAttribute("accountMessage", "Account updated successfully.");
+            response.sendRedirect("customer.jsp");
+            return;
+        }
+    } catch (SQLException e) {
+        out.println("<p style='color:red;'>Update failed: " + e.getMessage() + "</p>");
+    }
+}
 
-    try (PreparedStatement pstmt =
-            con.prepareStatement(sql))
-    {
+try (Connection con = getConnection()) {
+    String sql = "SELECT * FROM customer WHERE userid = ?";
+    try (PreparedStatement pstmt = con.prepareStatement(sql)) {
         pstmt.setString(1, userName);
-
-        try (ResultSet rst =
-                pstmt.executeQuery())
-        {
-            if (!rst.next())
-            {
-                out.println("<div class='error'>Customer information not found.</div>");
-            }
-            else
-            {
-                out.println("<div class='info-box'><table>");
-
-                out.println("<tr><th>Customer ID</th><td>"
-                    + rst.getInt("customerId")
-                    + "</td></tr>");
-
-                out.println("<tr><th>First Name</th><td>"
-                    + escapeHtml(rst.getString("firstName"))
-                    + "</td></tr>");
-
-                out.println("<tr><th>Last Name</th><td>"
-                    + escapeHtml(rst.getString("lastName"))
-                    + "</td></tr>");
-
-                out.println("<tr><th>Email</th><td>"
-                    + escapeHtml(rst.getString("email"))
-                    + "</td></tr>");
-
-                out.println("<tr><th>Phone</th><td>"
-                    + escapeHtml(rst.getString("phonenum"))
-                    + "</td></tr>");
-
-                out.println("<tr><th>Address</th><td>"
-                    + escapeHtml(rst.getString("address"))
-                    + "</td></tr>");
-
-                out.println("<tr><th>City</th><td>"
-                    + escapeHtml(rst.getString("city"))
-                    + "</td></tr>");
-
-                out.println("<tr><th>State</th><td>"
-                    + escapeHtml(rst.getString("state"))
-                    + "</td></tr>");
-
-                out.println("<tr><th>Postal Code</th><td>"
-                    + escapeHtml(rst.getString("postalCode"))
-                    + "</td></tr>");
-
-                out.println("<tr><th>Country</th><td>"
-                    + escapeHtml(rst.getString("country"))
-                    + "</td></tr>");
-
-                out.println("</table></div>");
+        try (ResultSet rst = pstmt.executeQuery()) {
+            if (rst.next()) {
+%>
+            <form method="post" action="customer.jsp">
+                <div class="form-group"><label>First Name</label><input type="text" name="firstName" value="<%= escapeHtml(rst.getString("firstName")) %>"></div>
+                <div class="form-group"><label>Last Name</label><input type="text" name="lastName" value="<%= escapeHtml(rst.getString("lastName")) %>"></div>
+                <div class="form-group"><label>Email</label><input type="email" name="email" value="<%= escapeHtml(rst.getString("email")) %>"></div>
+                <div class="form-group"><label>Phone</label><input type="text" name="phonenum" value="<%= escapeHtml(rst.getString("phonenum")) %>"></div>
+                <div class="form-group"><label>Address</label><input type="text" name="address" value="<%= escapeHtml(rst.getString("address")) %>"></div>
+                <div class="form-group"><label>City</label><input type="text" name="city" value="<%= escapeHtml(rst.getString("city")) %>"></div>
+                <div class="form-group"><label>State</label><input type="text" name="state" value="<%= escapeHtml(rst.getString("state")) %>"></div>
+                <div class="form-group"><label>Postal Code</label><input type="text" name="postalCode" value="<%= escapeHtml(rst.getString("postalCode")) %>"></div>
+                <div class="form-group"><label>Country</label><input type="text" name="country" value="<%= escapeHtml(rst.getString("country")) %>"></div>
+                <button type="submit" class="btn">Save Changes</button>
+            </form>
+<%
             }
         }
     }
-}
-catch (SQLException e)
-{
-    out.println("<div class='error'>" + e.getMessage() + "</div>");
+} catch (SQLException e) {
+    out.println("<p style='color:red;'>" + e.getMessage() + "</p>");
 }
 %>
-        <p><a href="index.jsp" class="back-link">← Main Page</a></p>
+            <a href="index.jsp" class="back-link">← Main Page</a>
+        </div>
     </div>
 </body>
 </html>

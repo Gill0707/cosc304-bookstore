@@ -7,7 +7,7 @@
 <head>
 	<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>G & A Grocery - Order List</title>
+	<title>PageHouse BookStore - Order List</title>
 	<style>
         * { box-sizing: border-box; }
         body {
@@ -96,7 +96,7 @@
     </style>
 </head>
 <body>
-
+<%@ include file="header.jsp" %>
 <header>
         <h1>Order List</h1>
 </header>

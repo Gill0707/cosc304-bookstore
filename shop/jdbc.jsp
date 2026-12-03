@@ -3,9 +3,9 @@
 
 <%!
     // Database connection information shared by JSP pages.
-    private static final String url = "jdbc:sqlserver://cosc304_sqlserver:1433;databaseName=orders;encrypt=true;trustServerCertificate=true";
+    private static final String url = "jdbc:sqlserver://cosc304-sqlserver:1433;databaseName=orders;encrypt=true;trustServerCertificate=true";
 
-    private static final String urlForLoadData = "jdbc:sqlserver://cosc304_sqlserver:1433;encrypt=true;trustServerCertificate=true";
+    private static final String urlForLoadData = "jdbc:sqlserver://cosc304-sqlserver:1433;encrypt=true;trustServerCertificate=true";
 
     private static final String uid = "sa";
     private static final String pw = "304#sa#pw";

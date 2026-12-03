@@ -1,121 +1,89 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.sql.*" %>
+<%@ include file="jdbc.jsp" %>
+<%@ include file="escape.jspf" %>
+<%
+String userName = (String) session.getAttribute("authenticatedUser");
+if (userName == null) {
+    session.setAttribute("loginMessage", "Please log in to check out.");
+    response.sendRedirect("login.jsp");
+    return;
+}
 
+String firstName = "", lastName = "", address = "", city = "", state = "", postalCode = "", country = "";
+int customerId = 0;
+
+try (Connection con = getConnection();
+     PreparedStatement pstmt = con.prepareStatement(
+         "SELECT customerId, firstName, lastName, address, city, state, postalCode, country "
+       + "FROM customer WHERE userid = ?")) {
+    pstmt.setString(1, userName);
+    try (ResultSet rs = pstmt.executeQuery()) {
+        if (rs.next()) {
+            customerId = rs.getInt("customerId");
+            firstName = escapeHtml(rs.getString("firstName"));
+            lastName = escapeHtml(rs.getString("lastName"));
+            address = escapeHtml(rs.getString("address"));
+            city = escapeHtml(rs.getString("city"));
+            state = escapeHtml(rs.getString("state"));
+            postalCode = escapeHtml(rs.getString("postalCode"));
+            country = escapeHtml(rs.getString("country"));
+        }
+    }
+} catch (Exception e) {
+    out.println("Error loading customer: " + e.getMessage());
+}
+%>
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grocery Store Checkout</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: linear-gradient(160deg, #f1f8e9 0%, #e8f5e9 40%, #f9fbe7 100%);
-            color: #1b5e20;
-            min-height: 100vh;
-        }
-        header {
-            background: #2e7d32;
-            color: white;
-            text-align: center;
-            padding: 1.8rem 1rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-        }
-        header h1 {
-            margin: 0;
-            font-size: 1.9rem;
-            font-weight: 600;
-        }
-        .container {
-            max-width: 520px;
-            margin: 2.5rem auto;
-            padding: 0 1.2rem;
-        }
-        .checkout-box {
-            background: white;
-            padding: 2rem 1.8rem;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
-        .checkout-box p {
-            margin: 0 0 1.5rem;
-            color: #333;
-            font-size: 1.05rem;
-        }
-        .form-group {
-            margin-bottom: 1.2rem;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 0.4rem;
-            font-weight: 600;
-            color: #2e7d32;
-        }
-        .form-group input[type="text"],
-        .form-group input[type="password"] {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: 2px solid #c8e6c9;
-            border-radius: 8px;
-            font-size: 1rem;
-        }
-        .form-group input:focus {
-            outline: none;
-            border-color: #43a047;
-        }
-        .submit-btn {
-            width: 100%;
-            padding: 0.9rem;
-            background: #2e7d32;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 0.5rem;
-        }
-        .submit-btn:hover {
-            background: #1b5e20;
-        }
-        .back-link {
-            display: block;
-            text-align: center;
-            margin-top: 1.5rem;
-            color: #2e7d32;
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-    </style>
+<title>Checkout - PageHouse</title>
+<style>
+body { font-family: system-ui, sans-serif; background: #f1f8e9; padding: 2rem; }
+.box { max-width: 560px; margin: 0 auto; background: white; padding: 2rem; border-radius: 12px; }
+.section { margin-bottom: 1.5rem; }
+label { display: block; margin: 0.4rem 0 0.2rem; font-weight: 600; }
+input, select { width: 100%; padding: 0.6rem; border: 1px solid #c8e6c9; border-radius: 6px; }
+.btn { width: 100%; padding: 0.9rem; background: #2e7d32; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+</style>
 </head>
 <body>
+<div class="box">
+    <h2>Checkout</h2>
+    <p>Signed in as: <b><%= userName %></b></p>
 
-    <header>
-        <h1>Checkout</h1>
-    </header>
-    <div class="container">
-        <div class="checkout-box">
-            <p>Enter your customer ID and password to complete the transaction:</p>
-
-            <form method="post" action="order.jsp">
-                <div class="form-group">
-                    <label for="customerId">Customer ID:</label>
-                    <input type="text" id="customerId" name="customerId" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password:</label>
-                    <input type="password" id="password" name="password" required>
-                </div>
-
-                <input type="submit" value="Place Order" class="submit-btn">
-            </form>
-
-            <a href="showcart.jsp" class="back-link">Return to Shopping Cart</a>
-        </div>
+    <div class="section">
+        <h3>Shipping Information</h3>
+        <p><%= firstName %> <%= lastName %><br>
+           <%= address %><br>
+           <%= city %>, <%= state %> <%= postalCode %><br>
+           <%= country %></p>
+        <small>(From your account. Update in Customer Information if needed.)</small>
     </div>
+
+    <form method="post" action="order.jsp">
+        <input type="hidden" name="customerId" value="<%= customerId %>">
+
+        <div class="section">
+            <h3>Payment Information</h3>
+            <label>Card Type</label>
+            <select name="paymentType" required>
+                <option value="Visa">Visa</option>
+                <option value="Mastercard">Mastercard</option>
+                <option value="Amex">Amex</option>
+            </select>
+
+            <label>Card Number</label>
+            <input type="text" name="paymentNumber" maxlength="19" required placeholder="XXXX-XXXX-XXXX-XXXX">
+
+            <label>Expiry Date</label>
+            <input type="month" name="paymentExpiry" required>
+        </div>
+
+        <button type="submit" class="btn">Place Order</button>
+    </form>
+
+    <p style="margin-top:1.5rem;"><a href="showcart.jsp">← Return to Cart</a></p>
+</div>
 </body>
 </html>

@@ -95,6 +95,7 @@
     </style>
 </head>
 <body>
+    <%@ include file="header.jsp" %>
     <header>
         <h1>Log In</h1>
     </header>
@@ -119,6 +120,14 @@
                 </div>
                 <button type="submit" class="submit-btn">Log In</button>
             </form>
+            
+            <p style="text-align:center; margin-top:0.8rem;">
+                <a href="forgotPassword.jsp" style="color:#2e7d32; font-weight:600;">Forgot password?</a>
+            </p>
+            
+            <p style="text-align:center; margin-top:1rem;">
+                <a href="register.jsp" style="color:#2e7d32; font-weight:600;">Create an account</a>
+            </p>
             <a href="index.jsp" class="back-link">← Main Page</a>
         </div>
     </div>

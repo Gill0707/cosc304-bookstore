@@ -4,13 +4,13 @@
 <%@ include file="jdbc.jsp" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>G & A Grocery</title>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>
-    * { box-sizing: border-box; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PageHouse - Products</title>
+    <style>
+        * { box-sizing: border-box; }
         body {
             margin: 0;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -25,16 +25,8 @@
             padding: 1.8rem 1rem;
             box-shadow: 0 4px 12px rgba(0,0,0,0.12);
         }
-        header h1 {
-            margin: 0;
-            font-size: 1.9rem;
-            font-weight: 600;
-        }
-        .container {
-            max-width: 900px;
-            margin: 2rem auto;
-            padding: 0 1.2rem;
-        }
+        header h1 { margin: 0; font-size: 1.9rem; font-weight: 600; }
+        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1.2rem; }
         .search-box {
             background: white;
             padding: 1.4rem;
@@ -42,26 +34,28 @@
             box-shadow: 0 3px 10px rgba(46,125,50,0.1);
             margin-bottom: 2rem;
         }
-        .search-box form {
+        .filters {
             display: flex;
             flex-wrap: wrap;
             gap: 0.6rem;
+            margin-top: 0.8rem;
             align-items: center;
         }
-        .search-box input[type="text"] {
-            flex: 1;
-            min-width: 220px;
+        .filters select {
+            padding: 0.7rem 1rem;
+            border: 2px solid #c8e6c9;
+            border-radius: 8px;
+            font-size: 1rem;
+            min-width: 160px;
+        }
+        #liveSearch {
+            width: 100%;
             padding: 0.7rem 1rem;
             border: 2px solid #c8e6c9;
             border-radius: 8px;
             font-size: 1rem;
         }
-        .search-box input[type="text"]:focus {
-            outline: none;
-            border-color: #43a047;
-        }
-        .search-box input[type="submit"],
-        .search-box input[type="reset"] {
+        .btn {
             padding: 0.7rem 1.2rem;
             border: none;
             border-radius: 8px;
@@ -70,22 +64,14 @@
             background: #2e7d32;
             color: white;
         }
-        .search-box input[type="reset"] {
+        .btn-reset {
             background: #757575;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.85rem;
         }
-        .search-box input[type="submit"]:hover,
-        .search-box input[type="reset"]:hover {
-            opacity: 0.9;
-        }
-        .hint {
-            color: #666;
-            font-size: 0.9rem;
-            margin-left: 0.3rem;
-        }
-        h2 {
-            margin: 1.5rem 0 1rem;
-            color: #2e7d32;
-        }
+        .btn:hover, .btn-reset:hover { opacity: 0.9; }
+        h2 { margin: 1.5rem 0 1rem; color: #2e7d32; }
         table {
             width: 100%;
             border-collapse: collapse;
@@ -116,127 +102,162 @@
             border-radius: 6px;
             font-size: 0.9rem;
             font-weight: 600;
-            white-space: nowrap;
         }
-        .add-btn:hover {
-            background: #2e7d32;
-        }
+        .add-btn:hover { background: #2e7d32; }
         .product-link {
             color: #1b5e20;
             text-decoration: none;
             font-weight: 500;
         }
-        .product-link:hover {
-            text-decoration: underline;
-            color: #2e7d32;
-        }
-        .price {
-            font-weight: 600;
-            color: #2e7d32;
-            white-space: nowrap;
-        }
-</style>
+        .product-link:hover { text-decoration: underline; color: #2e7d32; }
+        .price { font-weight: 600; color: #2e7d32; }
+        #liveResults { margin-top: 1rem; }
+    </style>
 </head>
 <body>
-    <header>
-        <h1>Search for the products you want to buy:</h1>
-    </header>
+    <%@ include file="header.jsp" %>
 
     <div class="container">
         <div class="search-box">
-            <form method="get" action="listprod.jsp">
-                <input type="text" name="productName" size="50"
-                placeholder="Seach product name...">
-                <input type="submit" value="Submit">
-                <input type="reset" value="Reset"> 
-                <span class="hint">(Leave blank for all products)</span>
-           </form>
+            <!-- Live AJAX Search -->
+            <input type="text" id="liveSearch" placeholder="Type to search books instantly...">
+
+            <!-- Category + Sort Filters with Search / Reset -->
+            <form method="get" action="listprod.jsp" class="filters">
+                <select name="category">
+                    <option value="">All Categories</option>
+                    <%
+                    try (Connection conCat = getConnection();
+                         Statement stmtCat = conCat.createStatement();
+                         ResultSet rsCat = stmtCat.executeQuery("SELECT categoryId, categoryName FROM category ORDER BY categoryName")) {
+                        String selectedCat = request.getParameter("category");
+                        while (rsCat.next()) {
+                            String catId = rsCat.getString("categoryId");
+                            String selected = (selectedCat != null && catId.equals(selectedCat)) ? "selected" : "";
+                            out.println("<option value='" + catId + "' " + selected + ">" 
+                                + rsCat.getString("categoryName") + "</option>");
+                        }
+                    } catch (Exception e) { /* ignore */ }
+                    %>
+                </select>
+
+                <select name="sort">
+                    <option value="">Sort by</option>
+                    <option value="name" <%= "name".equals(request.getParameter("sort")) ? "selected" : "" %>>Name (A-Z)</option>
+                    <option value="price_asc" <%= "price_asc".equals(request.getParameter("sort")) ? "selected" : "" %>>Price: Low to High</option>
+                    <option value="price_desc" <%= "price_desc".equals(request.getParameter("sort")) ? "selected" : "" %>>Price: High to Low</option>
+                </select>
+
+                <button type="submit" class="btn">Search</button>
+                <a href="listprod.jsp" class="btn btn-reset">Reset</a>
+            </form>
+
+            <div id="liveResults"></div>
         </div>
 
-<% // Get product name to search for
+        <div id="fullResults">
+<%
 String name = request.getParameter("productName");
-		
-// Variable name now contains the search string the user entered
-// Use it to build a query and print out the resultset.  Make sure to use PreparedStatement!
+String category = request.getParameter("category");
+String sort = request.getParameter("sort");
 
 Connection con = null;
 PreparedStatement pstmt = null;
 ResultSet rst = null;
 
 try {
-    // Make the connection
     con = getConnection();
 
-    String sql;
-    
-    if (name == null || name.trim().isEmpty()) {
-        sql = "SELECT productId, productName, productPrice "
-            + "FROM product";
+    StringBuilder sql = new StringBuilder(
+        "SELECT p.productId, p.productName, p.productPrice, c.categoryName " +
+        "FROM product p JOIN category c ON p.categoryId = c.categoryId WHERE 1=1"
+    );
 
-        pstmt = con.prepareStatement(sql);
-        out.println("<h2>All Products</h2>");
+    if (name != null && !name.trim().isEmpty()) {
+        sql.append(" AND p.productName LIKE ?");
+    }
+    if (category != null && !category.isEmpty()) {
+        sql.append(" AND p.categoryId = ?");
+    }
+
+    if ("name".equals(sort)) {
+        sql.append(" ORDER BY p.productName");
+    } else if ("price_asc".equals(sort)) {
+        sql.append(" ORDER BY p.productPrice ASC");
+    } else if ("price_desc".equals(sort)) {
+        sql.append(" ORDER BY p.productPrice DESC");
     } else {
-        sql = "SELECT productId, productName, productPrice "
-            + "FROM product "
-            + "WHERE productName LIKE ?";
-        
-        pstmt = con.prepareStatement(sql);
-        pstmt.setString(1, "%" + name + "%");
+        sql.append(" ORDER BY p.productId");
+    }
 
-        out.println("<h2>Products matching '" + name + "'</h2>");
+    pstmt = con.prepareStatement(sql.toString());
+
+    int paramIndex = 1;
+    if (name != null && !name.trim().isEmpty()) {
+        pstmt.setString(paramIndex++, "%" + name.trim() + "%");
+    }
+    if (category != null && !category.isEmpty()) {
+        pstmt.setInt(paramIndex++, Integer.parseInt(category));
     }
 
     rst = pstmt.executeQuery();
-
     NumberFormat currFormat = NumberFormat.getCurrencyInstance();
 
+    out.println("<h2>Books</h2>");
     out.println("<table>");
-    out.println("<tr>");
-    out.println("<th></th>");
-    out.println("<th>Product Name</th>");
-    out.println("<th>Price</th>");
-    out.println("</tr>");
+    out.println("<tr><th></th><th>Title</th><th>Category</th><th>Price</th></tr>");
 
-    while(rst.next()) {
+    while (rst.next()) {
         int productId = rst.getInt("productId");
         String productName = rst.getString("productName");
         double productPrice = rst.getDouble("productPrice");
+        String categoryName = rst.getString("categoryName");
 
         String url = "addcart.jsp?id=" + productId + "&name=" +
-            URLEncoder.encode(productName, "UTF-8") +
-            "&price=" + productPrice;
+            URLEncoder.encode(productName, "UTF-8") + "&price=" + productPrice;
 
         out.println("<tr>");
-        
-        out.println("<td>");
-        out.println("<a href='" + url + "' class='add-btn'>");
-        out.println("Add to Cart");
-        out.println("</a>");
-        out.println("</td>");
-
-        out.println("<td>");
-        out.println("<a href='product.jsp?id=" + productId + "' class='product-link'>");
-        out.println(productName);
-        out.println("</a>");
-        out.println("</td>");
-
-        out.println("<td class='price'>");
-        out.println(currFormat.format(productPrice));
-        out.println("</td>");
-
+        out.println("<td><a href='" + url + "' class='add-btn'>Add to Cart</a></td>");
+        out.println("<td><a href='product.jsp?id=" + productId + "' class='product-link'>" + productName + "</a></td>");
+        out.println("<td>" + categoryName + "</td>");
+        out.println("<td class='price'>" + currFormat.format(productPrice) + "</td>");
         out.println("</tr>");
     }
-
     out.println("</table>");
 
-    rst.close();
-    pstmt.close();
-    con.close();
-}
-catch(Exception e) {
-    out.println("<p style='color:red;'>" + e + "</p>");
+} catch (Exception e) {
+    out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+} finally {
+    if (rst != null) try { rst.close(); } catch (Exception e) {}
+    if (pstmt != null) try { pstmt.close(); } catch (Exception e) {}
+    if (con != null) try { con.close(); } catch (Exception e) {}
 }
 %>
-</div>
+        </div>
+    </div>
+
+    <script>
+    const liveSearch = document.getElementById("liveSearch");
+    const liveResults = document.getElementById("liveResults");
+    const fullResults = document.getElementById("fullResults");
+
+    liveSearch.addEventListener("input", function() {
+        const query = this.value.trim();
+        if (query.length < 1) {
+            liveResults.innerHTML = "";
+            fullResults.style.display = "block";
+            return;
+        }
+        fullResults.style.display = "none";
+        fetch("searchAjax.jsp?q=" + encodeURIComponent(query))
+            .then(r => r.text())
+            .then(html => {
+                liveResults.innerHTML = html || "<p style='color:#666;'>No matching books found.</p>";
+            })
+            .catch(() => {
+                liveResults.innerHTML = "<p style='color:red;'>Search failed.</p>";
+            });
+    });
+    </script>
 </body>
 </html>

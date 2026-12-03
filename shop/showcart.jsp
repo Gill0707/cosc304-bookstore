@@ -24,7 +24,7 @@ private String escapeHtml(Object value)
 <head>
 	<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>G & A Shopping Cart</title>
+<title>PageHouse Shopping Cart</title>
 <style>
         * { box-sizing: border-box; }
         body {
@@ -156,6 +156,7 @@ private String escapeHtml(Object value)
     </style>
 </head>
 <body>
+    <%@ include file="header.jsp" %>
 <header>
     <h1>Your shopping cart</h1>
 </header>

@@ -1,15 +1,10 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ include file="escape.jspf" %>
-<%
-String userName = (String) session.getAttribute("authenticatedUser");
-%>
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>G & A Grocery</title>
+    <title>PageHouse BookStore</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -18,18 +13,6 @@ String userName = (String) session.getAttribute("authenticatedUser");
             background: linear-gradient(160deg, #f1f8e9 0%, #e8f5e9 40%, #f9fbe7 100%);
             color: #1b5e20;
             min-height: 100vh;
-        }
-        header {
-            background: #2e7d32;
-            color: white;
-            text-align: center;
-            padding: 2.2rem 1rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-        }
-        header h1 {
-            margin: 0;
-            font-size: 2.4rem;
-            letter-spacing: -0.5px;
         }
         .container {
             max-width: 720px;
@@ -69,6 +52,13 @@ String userName = (String) session.getAttribute("authenticatedUser");
             color: #388e3c;
             font-weight: 500;
         }
+        .admin-note {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin: 0.5rem 0 1rem;
+            line-height: 1.4;
+        }
         .shipment-box {
             margin-top: 2.5rem;
             background: #fff8e1;
@@ -99,21 +89,37 @@ String userName = (String) session.getAttribute("authenticatedUser");
         }
     </style>
 </head>
-
 <body>
-    <div class"container">
+    <%@ include file="header.jsp" %>
+
+    <div class="container">
         <div class="nav-grid">
             <a class="nav-link" href="listprod.jsp">Begin Shopping</a>
             <a class="nav-link" href="listorder.jsp">List All Orders</a>
+            <a class="nav-link" href="showcart.jsp">View Cart</a>
+
             <% if (userName == null) { %>
                 <a class="nav-link" href="login.jsp">Log In</a>
             <% } else { %>
                 <div class="user-status">Signed in as: <%= escapeHtml(userName) %></div>
                 <a class="nav-link" href="logout.jsp">Log Out</a>
             <% } %>
+
             <a class="nav-link" href="customer.jsp">Customer Information</a>
             <a class="nav-link" href="admin.jsp">Administrator Report</a>
+
+            <% if (userName != null && userName.equalsIgnoreCase("arnold")) { %>
+                <a class="nav-link" href="adminProducts.jsp">Manage Products</a>
+                <a class="nav-link" href="adminInventory.jsp">Manage Inventory</a>
+                <a class="nav-link" href="inventory.jsp">Warehouse Inventory</a>
+            <% } else { %>
+                <p class="admin-note">
+                    Login with admin account to manage products and inventory<br>
+                    <small>(e.g. arnold / 304Arnold!)</small>
+                </p>
+            <% } %>
         </div>
+
         <div class="shipment-box">
             <h3>Shipment Tests</h3>
             <p>
@@ -124,27 +130,4 @@ String userName = (String) session.getAttribute("authenticatedUser");
         </div>
     </div>
 </body>
-
 </html>
-<!-- <body>
-<h1 align="center">Welcome to G & A Grocery</h1>
-
-<h2 align="center"><a href="listprod.jsp">Begin Shopping</a></h2>
-<h2 align="center"><a href="listorder.jsp">List All Orders</a></h2>
-
-<% if (userName == null) { %>
-<h2 align="center"><a href="login.jsp">Log In</a></h2>
-<% } else { %>
-<h3 align="center">Signed in as: <%= escapeHtml(userName) %></h3>
-<h2 align="center"><a href="logout.jsp">Log Out</a></h2>
-<% } %>
-
-<h2 align="center"><a href="customer.jsp">Customer Information</a></h2>
-<h2 align="center"><a href="admin.jsp">Administrator Report</a></h2>
-
-<h3 align="center">Shipment Tests</h3>
-<p align="center"><a href="ship.jsp?orderId=1">Process order 1</a> |
-    <a href="ship.jsp?orderId=3">Process order 3</a></p>
-<p align="center"><small>Shipment processing changes inventory once implemented. Use the lab sample database for these tests.</small></p>
-</body>
-</html> -->
